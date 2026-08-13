@@ -299,7 +299,7 @@ body.light .pdx{border-color:#E2E8F2;color:#5A7194}
 @media(max-width:900px){.pdbody{grid-template-columns:1fr}}
 :root{
   --sc:#0C2F6E; --sc2:#0F3272; --sd:#0A2A63; --sframe:#3C6FB5;
-  --sHeader:#0A2A63; --sOnHeader:#FFFFFF; --sOnHeader2:#FFC53D;
+  --sHeader:#0A2A63; --sOnHeader:#FFFFFF; --sOnHeader2:#FFC53D; --stagebg:#0B2551;
   --st0:#FFFFFF; --st1:#EAF2FF; --st2:#9CB6DC; --st3:#7C99C4;
   --sl:#2C63B5; --sonAcc:#04173A;
   --ssoft:rgba(255,255,255,.045); --ssoft2:rgba(255,255,255,.025);
@@ -308,7 +308,7 @@ body.light .pdx{border-color:#E2E8F2;color:#5A7194}
 }
 body.light{
   --sc:#FFFFFF; --sc2:#F3F7FF; --sd:#0F2C5C; --sframe:#9DBBE4;
-  --sHeader:#0F2C5C; --sOnHeader:#FFFFFF; --sOnHeader2:#FFD782;
+  --sHeader:#0F2C5C; --sOnHeader:#FFFFFF; --sOnHeader2:#FFD782; --stagebg:#FAFCFF;
   --st0:#FFFFFF; --st1:#12263F; --st2:#5A7194; --st3:#75879F;
   --sl:#C8D8EE; --sonAcc:#04173A;
   --ssoft:rgba(15,44,92,.045); --ssoft2:rgba(15,44,92,.025);
@@ -327,7 +327,7 @@ body.light .act span{color:#8FA3BE}
 body.light .act .n{background:#EDF2FA;color:#5A7194}
 body.light .act.on{background:#FFF6E6;border-color:#C98A08}
 body.light .act.on .n{background:#C98A08;color:#fff}
-body.light .stage{background:#fff;border-color:#E2E8F2}
+body.light .stage{border-color:#E2E8F2}
 body.light .cap{background:#fff;border-color:#E2E8F2;color:#5A7194}
 body.light .cap .t{color:#5A7194}
 body.light .cap .t b{color:#12263F}
@@ -343,8 +343,7 @@ body.light .themebtn{background:#fff;border-color:#E2E8F2;color:#5A7194}
 
 body{padding:18px 20px 26px}
 .stage{position:relative;border-radius:16px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
-  border:1px solid rgba(255,255,255,.09)}
+  background:var(--stagebg);border:1px solid rgba(255,255,255,.09)}
 svg#stage{display:block;width:100%;height:auto}
 .dim{opacity:.2;transition:opacity .45s}.lit{opacity:1;transition:opacity .45s}
 .hidden{display:none}
@@ -1139,8 +1138,8 @@ let MFRAME={x:50,y:96,w:590,h:850}, mapProj=null;
   mapProj={px,py};
 
   g.appendChild(T(F.x,72,'BẢN ĐỒ ĐIỂM BÁN — KÊNH MT · 34 TỈNH/THÀNH','var(--st2)',11,700));
-  g.appendChild(el('rect',{x:F.x-12,y:F.y-12,width:F.w+24,height:F.h+24,rx:16,
-    fill:'var(--ssoft2)',stroke:'var(--sl)','stroke-width':1}));
+  g.appendChild(el('rect',{x:F.x-12,y:F.y-12,width:F.w+24,height:F.h+40,rx:16,
+    fill:'none',stroke:'var(--sl)','stroke-width':1}));
   const cp=el('clipPath',{id:'mapClip'});
   cp.appendChild(el('rect',{x:F.x-12,y:F.y-12,width:F.w+24,height:F.h+24,rx:16}));
   g.appendChild(cp);
