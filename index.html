@@ -57,7 +57,7 @@ body{
 /* ---------- stage ---------- */
 .stage{
   position:relative;border-radius:16px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+  background:var(--stagebg);
   border:1px solid rgba(255,255,255,.09);
 }
 svg{display:block;width:100%;height:auto}
@@ -99,7 +99,7 @@ svg{display:block;width:100%;height:auto}
 /* ---------- tab "mở gói từng ngăn" ---------- */
 .unpack{display:none}
 .unpack.on{display:block}
-.upstage{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));
+.upstage{border-radius:14px;background:var(--stagebg);
   border:1px solid rgba(255,255,255,.09);overflow:hidden}
 .upstage svg{display:block;width:100%;height:auto}
 .shelfpick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
