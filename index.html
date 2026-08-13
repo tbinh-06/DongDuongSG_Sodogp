@@ -594,10 +594,10 @@ const G1={};
 (function build1(){
   ['frame','src','t1','t2','t3','mart','agent'].forEach(k=>{G1[k]=el('g',{});L1.appendChild(G1[k]);});
   let g=G1.src;
-  const CX=352, CW=1000;                       // khung Data Center
+  const CX=352, CW=1068;                       // khung Data Center
   const BX=468, BW=636;                        // vùng nội dung trái (pipeline / lưu trữ / bảo mật)
-  const MX=1122, MW=210, MH=64, MP=71, MY=108; // cột Data Mart — nằm TRONG khung
-  const AX=1408, AW=296, AH=96, AP=108, AY=108;// cột AI Agent — ngoài khung
+  const MX=1190, MW=210, MH=64, MP=71, MY=104; // cột Data Mart — nằm TRONG khung
+  const AX=1476, AW=296, AH=96, AP=108, AY=108;// cột AI Agent — ngoài khung
 
   /* ---------- cột nguồn ---------- */
   g.appendChild(T(24,42,'NGUỒN DỮ LIỆU','var(--st2)',11,700));
@@ -629,66 +629,74 @@ const G1={};
   /* ---------- khung Data Center ---------- */
   g.appendChild(el('rect',{x:CX,y:26,width:CW,height:686,rx:18,fill:'var(--ssoft2)',
     stroke:'var(--sframe)','stroke-width':1.4,'stroke-dasharray':'7 6'}));
-  g.appendChild(el('rect',{x:CX+20,y:40,width:MX-40-CX,height:50,rx:12,fill:'var(--sHeader)',stroke:'var(--k-gold)','stroke-width':1.6}));
-  g.appendChild(T(CX+CW/2,63,'DATA CENTER — NỀN TẢNG DỮ LIỆU TRUNG TÂM','var(--sOnHeader)',15.5,800,'middle'));
-  g.appendChild(T(CX+CW/2,80,'Data Lake  →  Data Warehouse  →  Data Mart','var(--sOnHeader2)',10,600,'middle'));
+  g.appendChild(el('rect',{x:CX+20,y:40,width:CW-40,height:50,rx:12,fill:'var(--sHeader)',stroke:'var(--k-gold)','stroke-width':1.6}));
+  g.appendChild(T(CX+CW/2,63,'DATA CENTER — NỀN TẢNG DỮ LIỆU TRUNG TÂM','var(--sOnHeader)',16,800,'middle'));
+  g.appendChild(T(CX+CW/2,80,'Data Lake  →  Data Warehouse  →  Data Mart','var(--sOnHeader2)',10.5,600,'middle'));
 
   function tier(y,h,grad,no,lines,railIcon){
     g.appendChild(el('rect',{x:CX+20,y,width:734,height:h,rx:12,
       fill:'var(--ssoft)',stroke:'var(--sl)','stroke-width':1.1}));
     g.appendChild(el('rect',{x:CX+20,y,width:96,height:h,rx:12,fill:grad}));
-    g.appendChild(ic(railIcon,CX+68,y+30,'var(--st0)',1.05));
-    g.appendChild(T(CX+68,y+58,no,'var(--st0)',11.5,800,'middle'));
-    lines.forEach((t,i)=>g.appendChild(T(CX+68,y+76+i*14,t,'var(--st0)',9.6,700,'middle')));
+    const cy=y+h/2, top=cy-(lines.length*14)/2-26;
+    g.appendChild(ic(railIcon,CX+68,top-4,'var(--st0)',1.05));
+    g.appendChild(T(CX+68,top+24,no,'var(--st0)',11.5,800,'middle'));
+    lines.forEach((t,i)=>g.appendChild(T(CX+68,top+42+i*14,t,'var(--st0)',9.6,700,'middle')));
   }
 
   g=G1.t1;
   /* ---- 01 · PIPELINE ---- */
-  tier(108,168,'url(#gOr)','01',['KẾT NỐI &','XỬ LÝ DỮ LIỆU','(LÀM SẠCH)'],'gear');
-  g.appendChild(T(BX+318,130,'PIPELINE KẾT NỐI & CHUẨN HOÁ DỮ LIỆU','var(--k-gold)',10.5,800,'middle'));
-  PIPE.forEach((p,i)=>{
-    const x=BX+10+i*104, y=142;
-    const box=el('rect',{x,y,width:98,height:50,rx:9,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.2});
-    g.appendChild(box);
-    g.appendChild(T(x+7,y+14,String(i+1),'var(--st3)',8.5,800));
-    const t1=T(x+49,y+26,p[0],'var(--st1)',9.6,800,'middle'), t2=T(x+49,y+39,p[1],'var(--st2)',8.8,500,'middle');
-    g.appendChild(t1); g.appendChild(t2); pipeEls.push({box,t1,t2});
-    if(i<5) wire('pS'+i, `M${x+98},${y+25} L${x+104},${y+25}`, {o:0});
-  });
-  g.appendChild(el('rect',{x:BX+10,y:204,width:614,height:62,rx:9,fill:'rgba(255,197,61,.08)',stroke:'var(--k-gold)','stroke-width':1.1}));
-  g.appendChild(T(BX+20,224,'🔍  DATA QUALITY CHECK — kiểm soát trước khi vào kho','var(--k-gold)',10.5,800));
-  DQC.forEach((d,i)=>{const x=BX+26+(i%3)*204, y=242+Math.floor(i/3)*16;
+  tier(108,210,'url(#gOr)','01',['KẾT NỐI &','XỬ LÝ DỮ LIỆU','(LÀM SẠCH)'],'gear');
+  // (1) cổng kiểm soát chất lượng — dữ liệu phải qua đây TRƯỚC khi vào pipeline
+  g.appendChild(el('rect',{x:BX+10,y:124,width:614,height:68,rx:9,fill:'rgba(255,197,61,.08)',stroke:'var(--k-gold)','stroke-width':1.1}));
+  g.appendChild(T(BX+20,146,'🔍  DATA QUALITY CHECK — kiểm soát trước khi vào kho','var(--k-gold)',10.5,800));
+  DQC.forEach((d,i)=>{const x=BX+26+(i%3)*204, y=166+Math.floor(i/3)*18;
     g.appendChild(T(x,y,'✓','var(--k-green)',10,800)); g.appendChild(T(x+13,y,d[0],'var(--st2)',10,500));});
+  // (2) pipeline 6 bước
+  g.appendChild(T(BX+318,218,'PIPELINE KẾT NỐI & CHUẨN HOÁ DỮ LIỆU','var(--k-gold)',10.5,800,'middle'));
+  PIPE.forEach((p,i)=>{
+    const x=BX+10+i*104, y=230;
+    const box=el('rect',{x,y,width:98,height:62,rx:9,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.2});
+    g.appendChild(box);
+    g.appendChild(T(x+7,y+16,String(i+1),'var(--st3)',8.5,800));
+    const t1=T(x+49,y+32,p[0],'var(--st1)',10,800,'middle'), t2=T(x+49,y+47,p[1],'var(--st2)',9,500,'middle');
+    g.appendChild(t1); g.appendChild(t2); pipeEls.push({box,t1,t2});
+    if(i<5) wire('pS'+i, `M${x+98},${y+31} L${x+104},${y+31}`, {o:0});
+  });
 
   g=G1.t2;
   /* ---- 02 · LƯU TRỮ ---- */
-  tier(292,130,'url(#gPu)','02',['LƯU TRỮ','DỮ LIỆU'],'db');
-  g.appendChild(el('rect',{x:BX+10,y:310,width:288,height:94,rx:11,fill:'var(--sc)',stroke:'var(--k-cyan)','stroke-width':1.4}));
-  g.appendChild(ic('lake',BX+154,338,'var(--k-cyan)',1.2));
-  g.appendChild(T(BX+154,370,'DATA LAKE','var(--st1)',13,800,'middle'));
-  g.appendChild(T(BX+154,387,'giữ nguyên bản thô','var(--st2)',9.2,500,'middle'));
-  g.appendChild(T(BX+318,363,'→','var(--k-gold)',19,800,'middle'));
-  g.appendChild(el('rect',{x:BX+338,y:310,width:286,height:94,rx:11,fill:'var(--sc)',stroke:'var(--k-gold)','stroke-width':1.6}));
-  g.appendChild(ic('wh',BX+481,338,'var(--k-gold)',1.2));
-  g.appendChild(T(BX+481,370,'DATA WAREHOUSE','var(--st1)',13,800,'middle'));
-  g.appendChild(T(BX+481,387,'đã chuẩn hoá · 8 domain','var(--st2)',9.2,500,'middle'));
+  tier(336,160,'url(#gPu)','02',['LƯU TRỮ','DỮ LIỆU'],'db');
+  [[BX+8,192,'lake','var(--k-cyan)','DATA LAKE','giữ nguyên bản thô'],
+   [BX+220,192,'wh','var(--k-gold)','DATA WAREHOUSE','đã chuẩn hoá · 8 domain'],
+   [BX+432,192,'chart','var(--k-purple)','DATA MARTS','8 lát cắt theo vai trò']].forEach((b,i)=>{
+    const x=b[0], w=b[1], c=b[3];
+    g.appendChild(el('rect',{x,y:356,width:w,height:120,rx:11,fill:'var(--sc)',stroke:c,'stroke-width':1.5}));
+    g.appendChild(ic(b[2],x+w/2,392,c,1.35));
+    g.appendChild(T(x+w/2,430,b[4],'var(--st1)',13.5,800,'middle'));
+    g.appendChild(T(x+w/2,449,b[5],'var(--st2)',9.6,500,'middle'));
+    if(i<2) g.appendChild(T(x+w+10,423,'→','var(--k-gold)',19,800,'middle'));
+  });
 
   g=G1.t3;
   /* ---- 03 · BẢO MẬT (bên trái) ---- */
-  tier(444,112,'url(#gBl)','03',['BẢO MẬT','DỮ LIỆU'],'shield');
+  tier(512,153,'url(#gBl)','03',['BẢO MẬT','DỮ LIỆU'],'shield');
   SEC.forEach((s,i)=>{
     const x=BX+16+i*122;
-    g.appendChild(el('rect',{x,y:462,width:112,height:76,rx:10,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1}));
-    g.appendChild(ic(s[0],x+56,486,'var(--k-cyan)',1));
-    g.appendChild(T(x+56,512,s[1],'var(--st1)',11,700,'middle'));
-    g.appendChild(T(x+56,526,s[2],'var(--st3)',8.4,500,'middle'));
+    g.appendChild(el('rect',{x,y:536,width:112,height:104,rx:10,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1}));
+    g.appendChild(ic(s[0],x+56,572,'var(--k-cyan)',1.2));
+    g.appendChild(T(x+56,606,s[1],'var(--st1)',11.5,700,'middle'));
+    g.appendChild(T(x+56,621,s[2],'var(--st3)',8.8,500,'middle'));
   });
-  g.appendChild(T(BX+300,586,'NỀN TẢNG:','var(--st2)',11,600,'end'));
-  g.appendChild(T(BX+306,586,'Google BigQuery','var(--k-gold)',11.5,800));
+  // "NỀN TẢNG: Google BigQuery" — canh giữa đáy khung Data Center
+  (function(){
+    const t=el('text',{x:CX+CW/2,y:690,'text-anchor':'middle','font-size':12.5,'font-weight':600});
+    const s1=el('tspan',{fill:'var(--st2)'}); s1.textContent='NỀN TẢNG:  ';
+    const s2=el('tspan',{fill:'var(--k-gold)','font-weight':800}); s2.textContent='Google BigQuery';
+    t.appendChild(s1); t.appendChild(s2); g.appendChild(t);
+  })();
 
   g=G1.mart;
   /* ---- DATA MART · cột dọc, vẫn nằm TRONG khung Data Center ---- */
-  g.appendChild(T(MX,68,'DATA MARTS','var(--st2)',11,700));
   MARTS.forEach((m,i)=>{
     const y=MY+i*MP;
     const box=el('rect',{x:MX,y,width:MW,height:MH,rx:11,fill:'var(--sc)',stroke:m.c,'stroke-width':1.4});
@@ -722,17 +730,19 @@ const G1={};
 
   g=G1.frame;
   /* ---------- dây ---------- */
-  wire('w_hrv',  `M300,105 C336,105 410,138 ${BX+6},162`,{cls:'wsrc'});
-  wire('w_fast', `M300,232 C340,232 412,192 ${BX+6},166`,{cls:'wsrc'});
-  wire('w_other',`M300,418 C346,418 424,230 ${BX+6},172`,{cls:'wsrc'});
-  wire('w_dqc',  `M${BX+317},266 C${BX+317},286 ${BX+210},292 ${BX+154},310`,{cls:'wst'});
-  wire('w_l2w',  `M${BX+298},357 L${BX+336},357`,{cls:'wst'});
+  wire('w_hrv',  `M300,105 C336,105 410,122 ${BX+6},146`,{cls:'wsrc'});
+  wire('w_fast', `M300,232 C340,232 412,190 ${BX+6},158`,{cls:'wsrc'});
+  wire('w_other',`M300,418 C346,418 424,230 ${BX+6},170`,{cls:'wsrc'});
+  wire('w_q2p',  `M${BX+59},192 L${BX+59},230`,{cls:'wst'});
+  wire('w_p2l',  `M${BX+628},261 C${BX+672},312 ${BX+250},322 ${BX+104},356`,{cls:'wst'});
+  wire('w_l2w',  `M${BX+200},416 L${BX+218},416`,{cls:'wst'});
+  wire('w_w2m',  `M${BX+412},416 L${BX+430},416`,{cls:'wst'});
   MARTS.forEach((m,i)=>{ const my=MY+i*MP+MH/2;
-    wire('w_m'+i, `M${BX+624},357 C${MX-56},357 ${MX-40},${my} ${MX-2},${my}`,
+    wire('w_m'+i, `M${BX+624},416 C${MX-104},416 ${MX-72},${my} ${MX-2},${my}`,
          {stroke:m.c,dash:'5 6',o:.3,cls:'w1m w1m_'+m.k}); });
   AGENTS.forEach((a,j)=>{ const ay=AY+j*AP+AH/2;
     a.see.forEach(k=>{ const mi=MARTS.findIndex(m=>m.k===k), my=MY+mi*MP+MH/2;
-      wire('w_a'+j+'_'+k, `M${MX+MW},${my} C${MX+MW+22},${my} ${AX-22},${ay} ${AX-2},${ay}`,
+      wire('w_a'+j+'_'+k, `M${MX+MW},${my} C${MX+MW+30},${my} ${AX-30},${ay} ${AX-2},${ay}`,
            {stroke:MARTS[mi].c,dash:'5 6',o:.12,cls:'w1a w1a_'+j}); }); });
 })();
 
@@ -1362,18 +1372,23 @@ function litPipe(i){
 let FLOW=[], busy={}, cool={};
 function buildFlow(){
   FLOW=[['w_hrv','var(--k-gold)',.42],['w_fast','var(--k-orange)',.42],['w_other','var(--k-cyan)',.36],
-        ['w_dqc','var(--k-green)',.48],['w_l2w','var(--k-cyan)',.52]];
+        ['w_q2p','var(--k-green)',1.0],['w_p2l','var(--k-cyan)',.42],
+        ['w_l2w','var(--k-cyan)',.52],['w_w2m','var(--k-purple)',.52]];
   for(let i=0;i<5;i++) FLOW.push(['pS'+i,'var(--k-gold)',1.5]);
   martLeft=0; martCool=0;   // 8 dây WH → Mart bắn theo loạt, không nằm trong FLOW
 }
 /* Warehouse → 8 Data Mart: cả 8 chấm rời bến CÙNG LÚC, xong hết mới bắn loạt kế tiếp */
 let martLeft=0, martCool=0;
+let martTurn=0;
 function martBurst(){
   const now=performance.now();
-  if(martLeft>0 || now<martCool) return;
-  martLeft=MARTS.length;
-  MARTS.forEach((m,i)=>dot('w_m'+i, m.c, .55, ()=>{
-    if(--martLeft<=0) martCool=performance.now()+900; }, 4));
+  if(martLeft>0 || now<martCool) return;          // mỗi lượt CHỈ 1 chấm
+  const i=martTurn%MARTS.length; martTurn++;
+  martLeft=1;
+  dot('w_m'+i, MARTS[i].c, .5, ()=>{
+    martLeft=0; martCool=performance.now()+520;
+    flashBox(martEls1[i], MARTS[i].c);
+  }, 4.2);
 }
 function flowTick(){
   martBurst();
@@ -1385,9 +1400,9 @@ function flowTick(){
     dot(id,c,sp,()=>{ busy[id]=0; cool[id]=performance.now()+700+Math.random()*500; },4);
   });
 }
-let ag1pass=[0,0,0,0,0,0];
+let ag1pass=[0,0,0,0,0,0], agIdx1=-1;
 function lightAgent1(j){
-  const a=AGENTS[j];
+  const a=AGENTS[j]; agIdx1=j;
   agEls1.forEach((x,i)=>{ const on=i===j;
     x.box.setAttribute('opacity', on?'1':'.32');
     x.box.setAttribute('stroke', on?'var(--k-gold)':'var(--sl)');
@@ -1400,8 +1415,13 @@ function lightAgent1(j){
   document.querySelectorAll('.w1a').forEach(w=>w.setAttribute('opacity',base*.4));
   document.querySelectorAll('.w1a_'+j).forEach(w=>w.setAttribute('opacity','.85'));
   // giống trang AI & Phân quyền: mỗi mart lệch nhau 110ms, đi Warehouse → Mart → Agent
-  a.see.forEach(k=>{ const mi=MARTS.findIndex(m=>m.k===k);
-    dot('w_m'+mi, MARTS[mi].c, .8, ()=>dot('w_a'+j+'_'+k, MARTS[mi].c, .85, null, 3.8), 3.8); });
+  // chỉ chạy chặng Mart → Agent, từng mart một; chặng Warehouse → Mart để dòng chảy nền lo
+  (function chain(n){
+    if(n>=a.see.length || agIdx1!==j) return;
+    const k=a.see[n], mi=MARTS.findIndex(m=>m.k===k);
+    flashBox(martEls1[mi], MARTS[mi].c);
+    dot('w_a'+j+'_'+k, MARTS[mi].c, .9, ()=>chain(n+1), 4.2);
+  })(0);
   const q=a.qa[ag1pass[j]%a.qa.length]; ag1pass[j]++;
   const e=agEls1[j];
   e.qa.textContent='🗨 '+q[0]; e.qa.setAttribute('fill','var(--st2)'); e.qa.setAttribute('font-weight','500');
@@ -1421,7 +1441,7 @@ const CAPS=[
  ['6|AI Agent','Mỗi vai trò có <b>AI Agent riêng</b>, chỉ đọc được Data Mart được cấp. Hỏi ngoài quyền thì agent <i>từ chối</i>.'],
 ];
 const SC={
-1:{ start(){ $('stage').setAttribute('viewBox','0 0 1720 780');
+1:{ start(){ $('stage').setAttribute('viewBox','0 0 1800 780');
     $('ly6').classList.add('hidden');
     L1.classList.remove('hidden'); L4.classList.add('hidden'); L5.classList.add('hidden');
     $('lyLines').classList.remove('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.add('hidden');
