@@ -312,7 +312,7 @@ body.light{
   --st0:#FFFFFF; --st1:#12263F; --st2:#5A7194; --st3:#75879F;
   --sl:#C8D8EE; --sonAcc:#04173A;
   --ssoft:rgba(15,44,92,.045); --ssoft2:rgba(15,44,92,.025);
-  --k-gold:#C98A08; --k-cyan:#1786C4; --k-purple:#7A4FD1; --k-green:#12965E;
+  --k-gold:#B87A05; --k-cyan:#1786C4; --k-purple:#7A4FD1; --k-green:#12965E;
   --k-red:#D9483A; --k-orange:#D97218; --k-pink:#C93E76; --k-teal:#0E9488; --k-amber:#B57318;
   background:#F4F7FC;
   color:#12263F;
@@ -398,6 +398,8 @@ svg#stage{display:block;width:100%;height:auto}
 
   <div class="ptabs" id="subtabs4" style="display:none">
     <button class="ptab on" data-r="map">Bản đồ điểm bán</button>
+    <button class="ptab" data-r="kd">Báo cáo kinh doanh</button>
+    <button class="ptab" data-r="xnt">Tổng quan xuất nhập tồn</button>
   </div>
 
   <div class="ptabs" id="subtabs3" style="display:none">
@@ -429,6 +431,8 @@ svg#stage{display:block;width:100%;height:auto}
       <g id="ly4" class="hidden"></g>
       <g id="lyLines5" class="hidden"></g>
       <g id="ly6" class="hidden"></g>
+      <g id="ly7" class="hidden"></g>
+      <g id="ly8" class="hidden"></g>
       <g id="ly5" class="hidden"></g>
       <g id="fx"></g>
       <g id="fxTop"></g>
@@ -862,6 +866,10 @@ function applyView(){
 }
 document.querySelectorAll('#subtabs .ptab').forEach(b=>b.addEventListener('click',()=>{
   view=b.dataset.v; if(SC[1]) SC[1].start(); }));
+document.querySelectorAll('#subtabs4 .ptab').forEach(b=>b.addEventListener('click',()=>{
+  view4=b.dataset.r;
+  document.querySelectorAll('#subtabs4 .ptab').forEach(x=>x.classList.toggle('on',x===b));
+  clearFx(); SC[4].start(); }));
 document.querySelectorAll('#subtabs3 .ptab').forEach(b=>b.addEventListener('click',()=>{
   view3=b.dataset.w;
   document.querySelectorAll('#subtabs3 .ptab').forEach(x=>x.classList.toggle('on',x===b));
@@ -1362,6 +1370,252 @@ function applyMapFilter(){
     'Kích thước chấm tỉ lệ với doanh thu — bấm vào tỉnh để phóng to và xem riêng.');
 }
 
+/* ================= TRANG 4b · TỔNG QUAN XUẤT NHẬP TỒN ================= */
+const XNT={"n":7536,"period":"01/01/2026 – 08/08/2026","kpi":{"dd":124680981652,"tn":240835098560,"tx":221657640683,"dc":143858439529,"td":7649555,"sn":24243947,"sx":19388464,"tc":12505038},"status":[["Chưa khai báo",6738,124208925655],["Hết hàng",352,747356216],["Dưới tối thiểu",297,8003499707],["Đạt tối thiểu",149,10898657951]],"abc":[["A",872,115056297821],["B",1331,21603913943],["C",5333,7198227765]],"dvt":[["Cái",69746269658],["cái",25094314737],["Bộ",9510706886],["Hộp",7684709740],["Kg",7414555284],["cuộn",5537812898],["Cuộn",4721294512],["kg",3077495029]],"top":[["HNTCBF75","Hạt nhựa nguyên sinh Biodegradable TC-BF","Kg",39400,1984911766],["GTDD00000010","Giấy thấm dầu 40G - 24cmx1200m (11.5kg/ ","kg",10080,1265616481],["GCDD00000014","Giấy chống dính khổ 45cm định lượng 39g-","Kg",15634,1250803981],["000420","Nồi Chiên Không Dầu SmartCook Hamilton B","cái",2130,1043847249],["000437","Nồi Chiên Xào Tự Động Đa Năng Hamilton B","cái",712,1020285083],["004350-BRO","Bộ 50 khay giấy lót chống dính nồi chiên","Bộ",76020,941107154],["000178","Máy Làm Mì Sợi Tươi 13in1 Kuchenzimmer-0","Cái",799,903488427],["016032","Máy Xay Pha Cà Phê 2IN1 Hamilton Beach -","cái",553,819586398],["016018","Nồi Ủ Nhiệt Chân Không Inox 304 Moriital","Cái",977,816268037],["MR100040","Dao chặt Mori 3.0mm","Cái",6417,724699846]],"alert":[["Hết hàng (tồn cuối = 0)",352,747356216],["Dưới tồn tối thiểu",297,8003499707],["Đơn hàng vượt tồn",116,5778926485],["Không phát sinh cả kỳ",4844,25827416813]],"nomove":{"n":4844,"val":25827416813,"qty":1872714},"declared":457};
+function textW(str,size,weight){
+  let w=0;
+  for(const ch of String(str)){
+    if('iIl|.,:;\'`!()[]'.includes(ch)) w+=0.30;
+    else if('fjrt-'.includes(ch)) w+=0.40;
+    else if('mwMW'.includes(ch)) w+=0.92;
+    else if(ch===' ') w+=0.30;
+    else if(ch>='A'&&ch<='Z') w+=0.68;
+    else w+=0.56;
+  }
+  return w*size*(weight>=700?1.06:1);
+}
+(function build7(){
+  const g=$('ly7'), W=1760;
+  const vnd=n=>{n=n||0;const a=Math.abs(n);
+    return a>=1e9?(n/1e9).toFixed(a>=1e10?0:1).replace('.',',')+' tỷ'
+        :a>=1e6?Math.round(n/1e6).toLocaleString('vi-VN')+' tr':Math.round(n).toLocaleString('vi-VN')+' đ';};
+  const qty=n=>{n=n||0;return n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' tr':Math.round(n).toLocaleString('vi-VN');};
+  const K=XNT.kpi;
+
+  g.appendChild(T(40,58,'TỔNG QUAN XUẤT NHẬP TỒN  ·  '+XNT.period+'  ·  '+XNT.n.toLocaleString('vi-VN')+' mã vật tư','var(--st2)',11,700));
+
+  // ---- KPI giá trị ----
+  // mỗi thẻ: SỐ LƯỢNG ở trên (số lớn) — GIÁ TRỊ ở dưới
+  const kp=[['Tồn đầu kỳ',    K.td,K.dd,'var(--k-cyan)'],
+            ['Nhập trong kỳ', K.sn,K.tn,'var(--k-green)'],
+            ['Xuất trong kỳ', K.sx,K.tx,'var(--k-red)'],
+            ['Tồn cuối kỳ',   K.tc,K.dc,'var(--k-gold)']];
+  kp.forEach((k,i)=>{ const x=40+i*425;
+    g.appendChild(el('rect',{x,y:74,width:405,height:100,rx:12,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1}));
+    g.appendChild(el('rect',{x,y:74,width:5,height:100,rx:2.5,fill:k[3]}));
+    g.appendChild(T(x+22,100,k[0],'var(--st2)',11.5,600));
+    g.appendChild(T(x+22,138,qty(k[1]),k[3],27,800));
+    g.appendChild(T(x+22+textW(qty(k[1]),27,800)+10,138,'đơn vị','var(--st3)',12,600));
+    g.appendChild(T(x+383,138,vnd(k[2]),'var(--st1)',17,800,'end'));
+    g.appendChild(T(x+383,158,'giá trị','var(--st3)',10,500,'end')); });
+
+  // ---- cân đối kho ----
+  /* ---- cân đối kho: biểu đồ waterfall ---- */
+  g.appendChild(T(40,208,'CÂN ĐỐI KHO TRONG KỲ — waterfall theo giá trị','var(--st2)',11,700));
+  (function(){
+    const X0=40, X1=1200, Y0=246, Y1=404, BW=170;
+    const steps=[['Dư đầu kỳ',K.dd,'abs','var(--k-cyan)'],
+                 ['+ Tiền nhập',K.tn,'up','var(--k-green)'],
+                 ['− Tiền xuất',-K.tx,'down','var(--k-red)'],
+                 ['= Dư cuối kỳ',K.dc,'abs','var(--k-gold)']];
+    let run=0; const lv=[];
+    steps.forEach(s=>{ if(s[2]==='abs'){ lv.push([0,s[1]]); run=s[1]; }
+      else { const a=run, b=run+s[1]; lv.push([Math.min(a,b),Math.max(a,b)]); run=b; } });
+    const top=Math.max(...lv.map(v=>v[1])), sc=(Y1-Y0)/top;
+    const gap=(X1-X0-BW*steps.length)/(steps.length-1);
+    steps.forEach((s,i)=>{
+      const x=X0+i*(BW+gap), [lo,hi]=lv[i];
+      const y=Y1-hi*sc, h=Math.max(3,(hi-lo)*sc);
+      g.appendChild(el('rect',{x,y,width:BW,height:h,rx:6,fill:s[3],opacity:.88}));
+      g.appendChild(T(x+BW/2,y-10,(s[2]==='down'?'−':(s[2]==='up'?'+':''))+vnd(Math.abs(s[1])),s[3],13.5,800,'middle'));
+      g.appendChild(T(x+BW/2,Y1+22,s[0],'var(--st2)',11.5,600,'middle'));
+      if(s[2]!=='abs') g.appendChild(T(x+BW/2,y+h+16,vnd(lv[i][s[1]>0?0:1]),'var(--st3)',9.6,600,'middle'));
+      // đường nối bậc thang sang cột kế tiếp
+      if(i<steps.length-1){
+        const yEnd=Y1-(s[2]==='down'?lv[i][0]:lv[i][1])*sc;
+        g.appendChild(el('path',{d:`M${x+BW},${yEnd} L${x+BW+gap},${yEnd}`,stroke:'var(--st3)',
+          'stroke-width':1.2,'stroke-dasharray':'4 4',fill:'none',opacity:.7}));
+      }
+    });
+    g.appendChild(el('rect',{x:X0,y:Y1,width:X1-X0,height:1.4,fill:'var(--sl)'}));
+    g.appendChild(T(X0,Y1+44,'Tồn kho tăng '+vnd(K.dc-K.dd)+' trong kỳ — nhập nhiều hơn xuất '
+      +vnd(K.tn-K.tx)+'.','var(--st3)',10.5,500));
+  })();
+
+  // ---- trạng thái tồn ----
+  g.appendChild(T(1252,208,'TRẠNG THÁI TỒN CUỐI','var(--st2)',11,700));
+  const SC2={'Đạt tối thiểu':'var(--k-green)','Dưới tối thiểu':'var(--k-gold)',
+             'Hết hàng':'var(--k-red)','Chưa khai báo':'var(--st3)'};
+  const tot=XNT.n;
+  XNT.status.forEach((st,i)=>{ const y=228+i*44;
+    g.appendChild(T(1252,y+12,st[0],'var(--st1)',12,600));
+    g.appendChild(T(1496,y+12,st[1]+' mã','var(--st2)',11,700,'end'));
+    g.appendChild(el('rect',{x:1252,y:y+20,width:244,height:12,rx:6,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:1252,y:y+20,width:Math.max(4,244*st[1]/tot),height:12,rx:6,fill:SC2[st[0]],opacity:.9}));
+    g.appendChild(T(1510,y+31,(st[1]/tot*100).toFixed(1).replace('.',',')+'%',SC2[st[0]],11,800)); });
+  g.appendChild(T(1252,412,'Chỉ '+XNT.declared+'/'+tot+' mã có khai báo tồn tối thiểu — cảnh báo tồn thấp mới phủ '
+    +(XNT.declared/tot*100).toFixed(1).replace('.',',')+'% danh mục.','var(--st3)',10,500));
+
+  // ---- cảnh báo ----
+  g.appendChild(el('rect',{x:28,y:452,width:1184,height:136,rx:14,
+    fill:'rgba(255,122,102,.10)',stroke:'var(--k-red)','stroke-width':1.4}));
+  g.appendChild(el('circle',{cx:48,cy:474,r:7,fill:'var(--k-red)'}));
+  g.appendChild(T(64,478,'CẢNH BÁO CẦN XỬ LÝ','var(--k-red)',12,800));
+  g.appendChild(T(1200,478,'tổng '+vnd(XNT.alert.reduce((s,a)=>s+a[2],0))+' giá trị liên quan','var(--k-red)',10.5,700,'end'));
+  const AC=['var(--k-red)','var(--k-gold)','var(--k-orange)','var(--k-purple)'];
+  XNT.alert.forEach((a,i)=>{ const x=40+i*294;
+    g.appendChild(el('rect',{x,y:492,width:280,height:84,rx:11,fill:'var(--sc)',stroke:AC[i],'stroke-width':1.6}));
+    g.appendChild(el('rect',{x,y:492,width:5,height:84,rx:2.5,fill:AC[i]}));
+    g.appendChild(T(x+18,522,String(a[1]).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),AC[i],25,800));
+    g.appendChild(T(x+18,542,'mã vật tư','var(--st3)',10,500));
+    g.appendChild(T(x+18,566,a[0],'var(--st1)',11.5,600));
+    g.appendChild(T(x+264,522,vnd(a[2]),'var(--st2)',12,700,'end')); });
+
+  // ---- ABC ----
+  g.appendChild(T(40,614,'PHÂN LOẠI ABC THEO GIÁ TRỊ TỒN','var(--st2)',11,700));
+  const ABCC=['var(--k-gold)','var(--k-cyan)','var(--st3)'];
+  const at=XNT.abc.reduce((s,a)=>s+a[2],0);
+  XNT.abc.forEach((a,i)=>{ const y=632+i*40;
+    g.appendChild(T(40,y+14,'Nhóm '+a[0],'var(--st1)',12.5,700));
+    g.appendChild(T(120,y+14,a[1].toLocaleString('vi-VN')+' mã','var(--st3)',11,500));
+    g.appendChild(el('rect',{x:230,y:y+3,width:820,height:14,rx:7,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:230,y:y+3,width:Math.max(4,820*a[2]/at),height:14,rx:7,fill:ABCC[i],opacity:.9}));
+    g.appendChild(T(1190,y+14,vnd(a[2])+'  ('+(a[2]/at*100).toFixed(1).replace('.',',')+'%)',ABCC[i],11.5,800,'end')); });
+
+  // ---- top 10 ----
+  g.appendChild(T(1252,466,'TOP 10 MÃ GIÁ TRỊ TỒN LỚN NHẤT','var(--st2)',11,700));
+  const mxt=XNT.top[0][4];
+  const cut=(s,maxW,size,wt)=>{ s=String(s);
+    if(textW(s,size,wt)<=maxW) return s;
+    while(s.length>2 && textW(s+'…',size,wt)>maxW) s=s.slice(0,-1);
+    return s.replace(/[\s·]+$/,'')+'…'; };
+  XNT.top.forEach((t,i)=>{ const y=482+i*28;
+    g.appendChild(T(1252,y+12,(i+1)+'.','var(--st3)',10,700));
+    g.appendChild(T(1276,y+12,cut(t[0],118,11,700),'var(--st1)',11,700));
+    g.appendChild(T(1400,y+12,cut(t[1],250,9.6,500),'var(--st3)',9.6,500));
+    g.appendChild(T(1720,y+12,vnd(t[4]),'var(--k-gold)',11,800,'end'));
+    g.appendChild(el('rect',{x:1276,y:y+17,width:300,height:3.5,rx:1.8,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:1276,y:y+17,width:Math.max(3,300*t[4]/mxt),height:3.5,rx:1.8,fill:'var(--k-gold)',opacity:.8}));
+  });
+
+  g.appendChild(T(40,762,'Nguồn: tong_hop_nhap_xuat_ton.xlsx — số liệu thật, 15 cột gốc. Trạng thái tồn và ABC là phép tính trên chính các cột đó.','var(--st3)',10,500));
+})();
+
+/* ================= TRANG 4c · BÁO CÁO KINH DOANH ================= */
+const KD={"n":13815,"period":"01/01/2026 – 31/03/2026","kpi":{"dt":109248414169,"don":13815,"sl":302403,"aov":7907956,"ship":1200000,"giam":43609457},"thang":[["2026-01",3826,33854121005],["2026-02",3495,27654277164],["2026-03",6494,47740016000]],"kenh":[["Siêu Thị",5538,97961008016],["B2B App",265,9399743891],["Shopee",7551,1127144386],["POS cửa hàng",304,668303987],["Website",35,62560848],["TikTok Shop",100,22499240],["Hara Social",20,6718000],["Livestream",1,288000],["Google Shopping",1,147800]],"kho":[["Kho Long Hau",5539,98164268496],["Moriitalia - Kho Online",7972,10415841686],["Moriitalia -  Lotte Ba Đình - Hà Nội",267,648813437],["KLIVECH44NTMK - Bán hàng Online Miền Nam",37,19490550]],"giao":[["Đã hoàn thành",12876,107631454286],["Chưa hoàn thành",939,1616959883]],"tinh":[["(không có)",6125,108029934654],["Hồ Chí Minh",3241,542718606],["Hà Nội",1145,172844770],["Đồng Nai",344,51540944],["Bình Dương",241,35832781],["Đà Nẵng",200,27264076],["Bà Rịa - Vũng Tàu",145,21935508],["Lâm Đồng",116,17699923]],"prod":[["Giay t.dau CoopSelect24x24-30t",5537,4130387983],["MangbocTP Coop Select 0.3x150m",2238,3690907572],["Mang nhom tp CoopSelect 0.3x5m",4846,3256211121],["Tui rac 3mau Deodeo 55x65cm3c*",8817,3034004285],["Tui rac 3mau Deodeo 65x78cm3c*",8711,2941188855],["Khay lot cd CoopSelect 16cm50c",3770,2692390860],["Khay nhom cd CoopSelect16cm20c",3279,1984789020],["Tui tpPHSH Deodeo 20x30cm 300g",8459,1881796095],["Tui tpPHSH Deodeo 17x25cm 300g",8535,1836098919],["HỘP ĐỰNG THỰC PHẨM KOKUSAI 1000ML",64464,1746716544]],"kh":{"2026-01":32000000000,"2026-02":34000000000,"2026-03":42000000000},"alert":[["Đơn chưa hoàn thành",939,1616959883,"đơn"],["Tháng 2 giảm so tháng 1",18.3,27654277164,"%"],["Chiết khấu đã cấp",0,43609457,"tổng"],["Kênh doanh thu < 100 tr",5,92213888,"kênh"]]};
+function cutW(s,maxW,size,wt){ s=String(s);
+  if(textW(s,size,wt)<=maxW) return s;
+  while(s.length>2 && textW(s+'…',size,wt)>maxW) s=s.slice(0,-1);
+  return s.replace(/[\s·]+$/,'')+'…'; }
+(function build8(){
+  const g=$('ly8');
+  const vnd=n=>{n=n||0;const a=Math.abs(n);
+    return a>=1e9?(n/1e9).toFixed(a>=1e10?0:1).replace('.',',')+' tỷ'
+        :a>=1e6?Math.round(n/1e6).toLocaleString('vi-VN')+' tr':Math.round(n).toLocaleString('vi-VN')+' đ';};
+  const num=n=>Math.round(n).toLocaleString('vi-VN');
+  const K=KD.kpi;
+  g.appendChild(T(40,58,'BÁO CÁO KINH DOANH  ·  '+KD.period+'  ·  '+num(KD.n)+' đơn hàng','var(--st2)',11,700));
+
+  /* KPI */
+  const kp=[['Doanh thu',vnd(K.dt),'toàn kênh','var(--k-gold)'],
+            ['Số đơn hàng',num(K.don),'đơn đã ghi nhận','var(--k-cyan)'],
+            ['Sản phẩm bán ra',num(K.sl),'đơn vị','var(--k-green)'],
+            ['Giá trị TB / đơn',vnd(K.aov),'AOV','var(--k-purple)']];
+  kp.forEach((k,i)=>{ const x=40+i*425;
+    g.appendChild(el('rect',{x,y:74,width:405,height:96,rx:12,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1}));
+    g.appendChild(el('rect',{x,y:74,width:5,height:96,rx:2.5,fill:k[3]}));
+    g.appendChild(T(x+22,100,k[0],'var(--st2)',11.5,600));
+    g.appendChild(T(x+22,140,k[1],k[3],26,800));
+    g.appendChild(T(x+383,140,k[2],'var(--st3)',10.5,500,'end')); });
+
+  /* doanh thu theo tháng */
+  g.appendChild(T(40,206,'DOANH THU THEO THÁNG — thực hiện so kế hoạch','var(--st2)',11,700));
+  const mx=Math.max(...KD.thang.map(m=>Math.max(m[2],KD.kh[m[0]]||0)));
+  KD.thang.forEach((m,i)=>{ const x=40+i*206, kh=KD.kh[m[0]]||0;
+    const h=Math.round(150*m[2]/mx), hk=Math.round(150*kh/mx);
+    const pct=kh? m[2]/kh*100 : 0, ok=pct>=100;
+    // cột kế hoạch (nền mờ) + cột thực hiện
+    g.appendChild(el('rect',{x:x+24,y:390-hk,width:152,height:hk,rx:6,fill:'var(--ssoft)',stroke:'var(--sl)','stroke-width':1,'stroke-dasharray':'4 4'}));
+    g.appendChild(el('rect',{x:x+44,y:390-h,width:112,height:h,rx:6,fill:ok?'var(--k-green)':'var(--k-red)',opacity:.88}));
+    g.appendChild(T(x+100,390-Math.max(h,hk)-26,vnd(m[2]),ok?'var(--k-green)':'var(--k-red)',13,800,'middle'));
+    g.appendChild(T(x+100,390-Math.max(h,hk)-11,(ok?'▲ ':'▼ ')+pct.toFixed(1).replace('.',',')+'% KH',
+      ok?'var(--k-green)':'var(--k-red)',10.5,800,'middle'));
+    g.appendChild(T(x+100,410,m[0],'var(--st2)',11.5,600,'middle'));
+    g.appendChild(T(x+100,426,num(m[1])+' đơn  ·  KH '+vnd(kh),'var(--st3)',10,500,'middle')); });
+  g.appendChild(el('rect',{x:40,y:392,width:618,height:1,fill:'var(--sl)'}));
+  g.appendChild(T(40,446,'Khung nét đứt = kế hoạch tháng (số giả định để minh hoạ) · cột đặc = thực hiện.','var(--st3)',10,500));
+
+  /* doanh thu theo kênh */
+  g.appendChild(T(680,206,'DOANH THU THEO KÊNH BÁN','var(--st2)',11,700));
+  const KC=['var(--k-gold)','var(--k-cyan)','var(--k-green)','var(--k-purple)','var(--k-orange)',
+            'var(--k-pink)','var(--k-red)','var(--k-teal)','var(--st3)'];
+  const kmx=KD.kenh[0][2];
+  KD.kenh.slice(0,7).forEach((k,i)=>{ const y=224+i*30;
+    g.appendChild(T(680,y+12,k[0],'var(--st1)',11.5,600));
+    g.appendChild(T(864,y+12,num(k[1])+' đơn','var(--st3)',10,500,'end'));
+    g.appendChild(el('rect',{x:876,y:y+2,width:330,height:13,rx:6,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:876,y:y+2,width:Math.max(4,330*k[2]/kmx),height:13,rx:6,fill:KC[i],opacity:.9}));
+    g.appendChild(T(1214,y+12,vnd(k[2]),KC[i],11.5,800)); });
+  g.appendChild(T(680,440,'Kênh Siêu thị (MT) chiếm '+(KD.kenh[0][2]/K.dt*100).toFixed(1).replace('.',',')
+    +'% doanh thu nhưng chỉ '+(KD.kenh[0][1]/KD.n*100).toFixed(1).replace('.',',')
+    +'% số đơn — đơn lớn, ít đơn.','var(--st3)',10.5,500));
+
+  /* tình trạng giao hàng + kho bán */
+  g.appendChild(T(1330,448,'TÌNH TRẠNG GIAO HÀNG','var(--st2)',11,700));
+  const gc=['var(--k-green)','var(--k-red)'];
+  KD.giao.forEach((v,i)=>{ const y=466+i*54;
+    g.appendChild(el('rect',{x:1330,y,width:390,height:44,rx:10,fill:'var(--sc)',stroke:gc[i],'stroke-width':1.3}));
+    g.appendChild(T(1346,y+27,v[0],'var(--st1)',12,600));
+    g.appendChild(T(1560,y+27,num(v[1])+' đơn','var(--st2)',11,700,'end'));
+    g.appendChild(T(1704,y+27,vnd(v[2]),gc[i],12,800,'end')); });
+  g.appendChild(T(1330,596,'KHO BÁN','var(--st2)',11,700));
+  const wmx=KD.kho[0][2];
+  KD.kho.forEach((k,i)=>{ const y=608+i*26;
+    g.appendChild(T(1330,y+11,k[0].slice(0,30),'var(--st1)',11,600));
+    g.appendChild(el('rect',{x:1560,y:y+2,width:100,height:11,rx:5,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:1560,y:y+2,width:Math.max(3,100*k[2]/wmx),height:11,rx:5,fill:'var(--k-cyan)',opacity:.9}));
+    g.appendChild(T(1704,y+11,vnd(k[2]),'var(--k-cyan)',11,800,'end')); });
+
+  /* cảnh báo cần xử lý */
+  g.appendChild(el('rect',{x:1318,y:200,width:414,height:216,rx:14,
+    fill:'rgba(255,122,102,.10)',stroke:'var(--k-red)','stroke-width':1.4}));
+  g.appendChild(el('circle',{cx:1338,cy:222,r:7,fill:'var(--k-red)'}));
+  g.appendChild(T(1354,226,'CẢNH BÁO CẦN XỬ LÝ','var(--k-red)',12,800));
+  const ACK=['var(--k-red)','var(--k-orange)','var(--k-gold)','var(--k-purple)'];
+  KD.alert.forEach((a,i)=>{ const y=238+i*43;
+    g.appendChild(el('rect',{x:1330,y,width:390,height:40,rx:9,fill:'var(--sc)',stroke:ACK[i],'stroke-width':1.4}));
+    g.appendChild(el('rect',{x:1330,y,width:4,height:40,rx:2,fill:ACK[i]}));
+    const big = a[3]==='%' ? '−'+String(a[1]).replace('.',',')+'%'
+              : a[3]==='tổng' ? vnd(a[2]) : num(a[1])+' '+a[3];
+    g.appendChild(T(1346,y+18,big,ACK[i],13.5,800));
+    g.appendChild(T(1346,y+33,a[0],'var(--st2)',10.5,500));
+    if(a[3]!=='tổng') g.appendChild(T(1706,y+26,vnd(a[2]),'var(--st1)',12,800,'end')); });
+
+  /* top sản phẩm */
+  g.appendChild(T(40,500,'TOP 10 SẢN PHẨM THEO DOANH THU','var(--st2)',11,700));
+  const pmx=KD.prod[0][2];
+  KD.prod.forEach((p,i)=>{ const y=518+i*26;
+    g.appendChild(el('rect',{x:40,y:y-1,width:1160,height:24,rx:6,fill:i%2?'var(--ssoft)':'none',opacity:.5}));
+    g.appendChild(T(52,y+12,(i+1)+'.','var(--st3)',10.5,700));
+    g.appendChild(T(76,y+12,cutW(p[0],230,11,600),'var(--st1)',11,600));
+    g.appendChild(T(392,y+12,num(p[1])+' sp','var(--st3)',10.5,600,'end'));
+    g.appendChild(el('rect',{x:412,y:y+4,width:700,height:11,rx:5,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:412,y:y+4,width:Math.max(3,700*p[2]/pmx),height:11,rx:5,fill:'var(--k-gold)',opacity:.85}));
+    g.appendChild(T(1188,y+12,vnd(p[2]),'var(--k-gold)',11,800,'end')); });
+
+  /* top tỉnh */
+  g.appendChild(T(1330,726,'TOP TỈNH / THÀNH NHẬN HÀNG','var(--st2)',11,700));
+  const tmx=KD.tinh[0][2];
+  KD.tinh.slice(0,4).forEach((t,i)=>{ const y=740+i*26;
+    g.appendChild(T(1330,y+12,t[0].slice(0,26),'var(--st1)',11,600));
+    g.appendChild(el('rect',{x:1520,y:y+3,width:130,height:11,rx:5,fill:'var(--ssoft)'}));
+    g.appendChild(el('rect',{x:1520,y:y+3,width:Math.max(3,130*t[2]/tmx),height:11,rx:5,fill:'var(--k-purple)',opacity:.9}));
+    g.appendChild(T(1704,y+12,vnd(t[2]),'var(--k-purple)',11,800,'end')); });
+
+  g.appendChild(T(40,824,'Nguồn: orders_13_08_2026_901385_1.xlsx — số liệu thật, gộp về cấp đơn hàng (40.669 dòng sản phẩm → '
+    +num(KD.n)+' đơn). Doanh thu lấy cột Tổng cộng.','var(--st3)',10,500));
+})();
+
 /* ================= SCENE ================= */
 function cap(k,t){const p=k.split('|');$('capK').innerHTML=p[0]+'<small>'+(p[1]||'&nbsp;')+'</small>';$('capT').innerHTML=t;}
 function litPipe(i){
@@ -1435,7 +1689,7 @@ function flashBox(b,c){ if(!b) return; const ow=b.getAttribute('stroke-width'), 
   b.setAttribute('stroke-width','2.8'); if(c) b.setAttribute('stroke',c);
   setTimeout(()=>{b.setAttribute('stroke-width',ow||'1.3'); if(c) b.setAttribute('stroke',os);},760); }
 
-let scene=1, view3='map';
+let scene=1, view3='map', view4='map';
 const CAPS=[
  ['1|nguồn','Ba nhóm nguồn — <b>Haravan</b>, <b>Fast Online (ERP)</b> và 8 hệ thống khác — kết nối liên tục về <i>một chỗ duy nhất</i>.'],
  ['6|bước xử lý','<b>Pipeline</b>: thu thập → làm sạch → kiểm tra → chuẩn hoá → tích hợp → nạp kho. Không đạt <i>Data Quality Check</i> thì không được vào kho.'],
@@ -1445,6 +1699,8 @@ const CAPS=[
 ];
 const SC={
 1:{ start(){ $('stage').setAttribute('viewBox','0 0 1800 780');
+    $('ly8').classList.add('hidden');
+    $('ly7').classList.add('hidden');
     $('ly6').classList.add('hidden');
     L1.classList.remove('hidden'); L4.classList.add('hidden'); L5.classList.add('hidden');
     $('lyLines').classList.remove('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.add('hidden');
@@ -1465,6 +1721,8 @@ const SC={
   }
 },
 3:{ start(){ if(view3==='proc'){ SC[5].start(); return; }
+    $('ly8').classList.add('hidden');
+    $('ly7').classList.add('hidden');
     $('ly6').classList.add('hidden');
     $('stage').setAttribute('viewBox','0 0 1780 852');
     L1.classList.add('hidden'); L4.classList.remove('hidden'); L5.classList.add('hidden');
@@ -1473,7 +1731,25 @@ const SC={
     cap('16|bước · 4 vòng','Dòng dữ liệu vận hành thật giữa các phần mềm: <b>đơn hàng · tồn kho · công nợ · chấm công · hồ sơ khách</b>. <i>Bấm vào một phần mềm</i> để xem các bước quy trình mà nó tham gia. Dấu ⇄ là luồng hai chiều.'); },
   tick(dt){ if(view3==='proc'){ flow5Tick(); return; } flow4Tick(); }
 },
-4:{ start(){ $('stage').setAttribute('viewBox','0 0 1760 985');
+4:{ start(){
+    if(view4==='kd'){ $('stage').setAttribute('viewBox','0 0 1760 846');
+      L1.classList.add('hidden'); L4.classList.add('hidden'); L5.classList.add('hidden');
+      $('ly6').classList.add('hidden'); $('ly7').classList.add('hidden'); $('ly8').classList.remove('hidden');
+      $('lyLines').classList.add('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.add('hidden');
+      cap((KD.kpi.dt/1e9).toFixed(1).replace('.',',')+'|tỷ doanh thu','Kỳ '+KD.period+': <b>'
+        +KD.n.toLocaleString('vi-VN')+' đơn hàng</b>, giá trị trung bình <b>7,9 tr/đơn</b>. '
+        +'Kênh <i>Siêu thị (MT)</i> chiếm 89,7% doanh thu chỉ với 40% số đơn.');
+      return; }
+    $('ly8').classList.add('hidden');
+    if(view4==='xnt'){ $('stage').setAttribute('viewBox','0 0 1760 790');
+      L1.classList.add('hidden'); L4.classList.add('hidden'); L5.classList.add('hidden');
+      $('ly6').classList.add('hidden'); $('ly7').classList.remove('hidden');
+      $('lyLines').classList.add('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.add('hidden');
+      cap(XNT.n.toLocaleString('vi-VN')+'|mã vật tư','Toàn cảnh <b>nhập – xuất – tồn</b> kỳ '+XNT.period
+        +': dư cuối <b>143,9 tỷ</b>, trong đó <i>4.844 mã không phát sinh cả kỳ</i> đang giữ 25,8 tỷ vốn nằm im.');
+      return; }
+    $('ly7').classList.add('hidden'); $('ly8').classList.add('hidden');
+    $('stage').setAttribute('viewBox','0 0 1760 985');
     L1.classList.add('hidden'); L4.classList.add('hidden'); L5.classList.add('hidden');
     $('ly6').classList.remove('hidden');
     $('lyLines').classList.add('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.add('hidden');
@@ -1481,6 +1757,8 @@ const SC={
   tick(){}
 },
 5:{ start(){ $('stage').setAttribute('viewBox','0 0 1780 980');
+    $('ly8').classList.add('hidden');
+    $('ly7').classList.add('hidden');
     $('ly6').classList.add('hidden');
     L1.classList.add('hidden'); L4.classList.add('hidden'); L5.classList.remove('hidden');
     $('lyLines').classList.add('hidden'); $('lyLines4').classList.add('hidden'); $('lyLines5').classList.remove('hidden');
