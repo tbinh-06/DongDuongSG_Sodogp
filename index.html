@@ -1225,11 +1225,14 @@ function renderPanel(){
   const g=$('mapPanel'); g.textContent='';
   const RX=700, CW2=1000;
   const all=MAPD.pts;
-  const pts = provSel ? all.filter(p=>MK(p[4])===provSel) : all;
+  const basePts = provSel ? all.filter(p=>MK(p[4])===provSel) : all;   // chỉ lọc theo tỉnh — dùng để đếm chip chuỗi
+  const pts = mapSel===null ? basePts : basePts.filter(p=>p[2]===mapSel);
   const title = provSel ? provSel : 'TOÀN QUỐC';
+  const chainName = mapSel===null ? null : MAPD.chains[mapSel];
   const rev = pts.reduce((a,p)=>a+p[5],0);
 
-  g.appendChild(T(RX,72,'THỐNG KÊ — '+title.toUpperCase()+'  ·  QUÝ 1/2026','var(--st2)',11,700));
+  g.appendChild(T(RX,72,'THỐNG KÊ — '+title.toUpperCase()
+    +(chainName? '  ·  '+chainName.toUpperCase() : '')+'  ·  QUÝ 1/2026','var(--st2)',11,700));
   // nút đổi chế độ + bỏ chọn tỉnh
   const mkBtn=(bx,w,lb,active,fn)=>{
     const b=el('g',{}); b.style.cursor='pointer';
@@ -1241,10 +1244,14 @@ function renderPanel(){
   mkBtn(RX+CW2-336,108,'Theo doanh thu',mapMode==='rev',()=>{mapMode='rev';renderPanel();});
   mkBtn(RX+CW2-222,108,'Theo số điểm',mapMode==='cnt',()=>{mapMode='cnt';renderPanel();});
   if(provSel) mkBtn(RX+CW2-104,104,'✕  Bỏ chọn tỉnh',false,()=>{provSel=null;resetZoom();renderPanel();});
+  if(mapSel!==null && !provSel) mkBtn(RX+CW2-104,104,'✕  Bỏ lọc chuỗi',false,()=>{mapSel=null;renderPanel();});
 
   const nch=new Set(pts.map(p=>p[2])).size;
-  const kp = provSel
-    ? [[vnd(rev),'doanh thu quý 1'],[pts.length,'điểm bán'],[vnd(rev/Math.max(1,pts.length)),'doanh thu / điểm']]
+  const nprov=new Set(pts.map(p=>p[4])).size;
+  const sub = (provSel||chainName);
+  const kp = sub
+    ? [[vnd(rev),'doanh thu quý 1'],[pts.length+' điểm · '+nprov+' tỉnh',''],
+       [vnd(rev/Math.max(1,pts.length)),'doanh thu / điểm']]
     : [[vnd(rev),'doanh thu kênh MT'],[MAPD.n+' điểm · '+MAPD.nprov+' tỉnh',''],[vnd(rev/MAPD.n),'doanh thu / điểm']];
   kp.forEach((k,i)=>{ const x=RX+i*236;
     g.appendChild(el('rect',{x,y:88,width:222,height:76,rx:12,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1}));
@@ -1261,7 +1268,8 @@ function renderPanel(){
   } else {
     const m={}; pts.forEach(p=>{m[p[4]]=(m[p[4]]||0)+V(p);});
     rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10);
-    lbl='TOP TỈNH / THÀNH'+(mapMode==='rev'?' — theo doanh thu':' — theo số điểm')+'  ·  bấm để xem riêng';
+    lbl='TOP TỈNH / THÀNH'+(chainName? ' — chuỗi '+chainName : '')
+       +(mapMode==='rev'?' — theo doanh thu':' — theo số điểm')+'  ·  bấm để xem riêng';
   }
   g.appendChild(T(RX,204,lbl,'var(--st2)',11,700));
   const mx=rows.length?rows[0][1]:1;
@@ -1279,7 +1287,7 @@ function renderPanel(){
   });
 
   // top cửa hàng theo doanh thu
-  g.appendChild(T(RX,556,'TOP 5 ĐIỂM BÁN THEO DOANH THU','var(--st2)',11,700));
+  g.appendChild(T(RX,556,'TOP 5 ĐIỂM BÁN THEO DOANH THU'+(chainName?' — '+chainName:''),'var(--st2)',11,700));
   pts.slice().sort((a,b)=>b[5]-a[5]).slice(0,5).forEach((p,i)=>{
     const y=572+i*26;
     g.appendChild(T(RX,y+13,(i+1)+'.  '+p[3],'var(--st1)',11.5,600));
@@ -1287,16 +1295,19 @@ function renderPanel(){
     g.appendChild(T(RX+CW2-10,y+13,vnd(p[5]),'var(--k-gold)',11.5,800,'end'));
   });
 
-  g.appendChild(T(RX,730,'CHUỖI BÁN LẺ — bấm để lọc theo chuỗi','var(--st2)',11,700));
-  const cnt={},crv={}; pts.forEach(p=>{cnt[p[2]]=(cnt[p[2]]||0)+1;crv[p[2]]=(crv[p[2]]||0)+p[5];});
+  const cnt={},crv={}; basePts.forEach(p=>{cnt[p[2]]=(cnt[p[2]]||0)+1;crv[p[2]]=(crv[p[2]]||0)+p[5];});
+  g.appendChild(T(RX,730,'CHUỖI BÁN LẺ — bấm để lọc'+(provSel?' trong '+title:'')
+    +(chainName?'  ·  đang lọc: '+chainName:''),'var(--st2)',11,700));
   MAPD.chains.forEach((ch,i)=>{
+    const on = mapSel===i;
     const x=RX+(i%3)*336, y=746+Math.floor(i/3)*34;
-    const box=el('rect',{x,y,width:320,height:28,rx:8,fill:'var(--sc)',stroke:'var(--sl)','stroke-width':1.1});
+    const box=el('rect',{x,y,width:320,height:28,rx:8,
+      fill:on?'var(--ssoft)':'var(--sc)',stroke:on?'var(--k-gold)':'var(--sl)','stroke-width':on?2:1.1});
     box.style.cursor='pointer'; box.setAttribute('data-ci',i); g.appendChild(box);
     g.appendChild(el('circle',{cx:x+14,cy:y+14,r:5,fill:CHC[i]}));
-    g.appendChild(T(x+26,y+18,ch,'var(--st1)',10.5,600));
-    g.appendChild(T(x+308,y+18,(cnt[i]||0)+' · '+vnd(crv[i]||0),'var(--st3)',10,700,'end'));
-    box.addEventListener('click',()=>{ mapSel=(mapSel===i)?null:i; applyMapFilter(); });
+    g.appendChild(T(x+26,y+18,ch,on?'var(--k-gold)':'var(--st1)',10.5,on?800:600));
+    g.appendChild(T(x+308,y+18,(cnt[i]||0)+' · '+vnd(crv[i]||0),on?'var(--k-gold)':'var(--st3)',10,700,'end'));
+    box.addEventListener('click',()=>{ mapSel=(mapSel===i)?null:i; renderPanel(); });
   });
   g.appendChild(T(RX,928,'Điểm bán & toạ độ: data_mt_khach_hang.xlsx (491/493 điểm có toạ độ hợp lệ). Ranh giới: GeoJSON 34 tỉnh/thành.','var(--st3)',9.6,500));
   g.appendChild(T(RX,944,'Doanh thu từng điểm bán là số MÔ PHỎNG — tổng đúng bằng 97,96 tỷ doanh thu kênh Siêu thị quý 1/2026 lấy từ orders_13_08_2026.xlsx, phân bổ theo quy mô chuỗi và vùng.','var(--k-gold)',9.6,600));
